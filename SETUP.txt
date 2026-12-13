@@ -1,0 +1,11 @@
+WIZARD FM — DATA 09-09-1999, VERSIONE RIFINITA
+
+La grafica mantiene la composizione approvata. Il vecchio numero è stato rimosso
+localmente dalla targhetta e sostituito con 09-09-1999, usando un carattere sans
+bold dorato coerente con la piccola scritta originale, con bordo/ombra molto lieve.
+Non è stato applicato alcun riquadro sovrapposto.
+
+Per aggiornare GitHub sostituisci:
+- index.html
+- wizard-fm-preview-hero.webp
+- wizard-fm-page-background.jpg

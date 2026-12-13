@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#100d12">
+<title>WIZARD FM — Il Wiz non muore</title>
+<style>
+:root{--bg:#100d12;--panel:#1b161e;--red:#8f2638;--gold:#d8b77b;--muted:#b9adb4;--line:#392d38}
+*{box-sizing:border-box}body{margin:0;background:#08070a url('wizard-fm-page-background.jpg') center top/cover fixed no-repeat;color:#f5edf0;font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;position:relative}
+body:before{content:"";position:fixed;inset:0;z-index:-1;background:rgba(5,4,6,.58)}
+@media(max-width:700px){body{background-position:center top;background-attachment:scroll}}
+main{width:min(1100px,100%);margin:auto;padding:18px 16px 60px}
+header{position:relative;text-align:center;padding:0 0 22px}
+.preview-hero{position:relative;width:100%;margin:0 auto 18px;line-height:0;border:1px solid #8e682c;border-radius:12px;overflow:hidden;box-shadow:0 18px 55px #000b}
+.preview-hero img{display:block;width:100%;height:auto}
+.hero-hotspot{position:absolute;bottom:7.8%;height:9%;width:26%;border:0;background:transparent;opacity:0;cursor:pointer}
+.hero-hotspot.play{left:23%}
+.hero-hotspot.submit{left:51.5%}
+.hero-hotspot:focus-visible{opacity:1;outline:3px solid #f1c15e;background:#ffffff20;border-radius:50px}
+
+.kicker{letter-spacing:.28em;color:var(--gold);font-size:.72rem;font-weight:800}
+h1{font-size:clamp(3rem,13vw,6.6rem);line-height:.9;letter-spacing:-.07em;margin:15px 0;color:var(--gold);text-shadow:0 4px 30px #a32d4b55}
+.tag{letter-spacing:.14em;font-size:.82rem;color:var(--muted)}
+.seal{display:inline-block;border:1px solid var(--gold);padding:5px 12px;color:var(--gold);letter-spacing:.18em;font-size:.72rem;margin-top:18px}
+.panel{background:linear-gradient(145deg,rgba(18,14,18,.94),rgba(7,7,9,.96));backdrop-filter:blur(6px);border:1px solid #9a773d;border-radius:14px;padding:20px;margin:18px 0;box-shadow:0 15px 45px #0009}
+h2{font-size:1.15rem;letter-spacing:.12em;margin:0 0 12px;color:var(--gold)}
+p{color:var(--muted);margin:8px 0}
+button,.button{border:0;border-radius:999px;background:var(--red);color:white;padding:13px 20px;font-weight:800;letter-spacing:.08em;cursor:pointer;text-decoration:none;display:inline-block}
+button:disabled{opacity:.5;cursor:wait}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+input[type=file]{width:100%;padding:12px;background:#100d12;border:1px dashed #765365;border-radius:12px;color:var(--muted);margin:12px 0}
+input[type=text]{width:100%;padding:12px;background:#100d12;border:1px solid var(--line);border-radius:10px;color:white;margin:6px 0 12px}
+small,.small{font-size:.8rem;color:var(--muted)}
+#status{min-height:1.5em;color:var(--gold);font-size:.9rem}
+.track{padding:12px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:12px}
+.track:last-child{border:0}.track strong{display:block}.track span{color:var(--muted);font-size:.8rem}
+audio{width:100%;margin:12px 0}
+footer{text-align:center;color:#8f818a;font-size:.75rem;letter-spacing:.12em;padding:28px 0}
+a{color:var(--gold)}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="preview-hero">
+<img src="wizard-fm-preview-hero.webp" alt="WIZARD FM: il Mago, il lettering dorato e i pulsanti della radio">
+<button class="hero-hotspot play" id="heroPlay" aria-label="Ascolta la radio"></button>
+<button class="hero-hotspot submit" id="heroSubmit" aria-label="Invia il tuo brano"></button>
+</div>
+</header>
+
+<section class="panel">
+<h2>◉ ON AIR — ASCOLTA</h2>
+<p>La musica approvata dal Mago. Premi play e lascia girare la selezione.</p>
+<audio id="player" controls preload="none"></audio>
+<div class="row">
+<button id="play">▶ PLAY WIZARD FM</button>
+<button id="next" type="button">NEXT TRACK ↗</button>
+</div>
+<p id="now" class="small">Nessun brano in riproduzione.</p>
+</section>
+
+<section class="panel">
+<h2>✦ DROP YOUR TRACK</h2>
+<p>Il Mago vuole sentire la tua musica. Carica un brano dal telefono oppure incolla il link: niente account, niente registrazioni.</p>
+<label class="small" for="who">Nome o soprannome (facoltativo)</label>
+<input id="who" type="text" maxlength="60" placeholder="Come ti chiami nel Wiz?">
+<label class="small" for="file">Carica un file audio (facoltativo)</label>
+<input id="file" type="file" accept="audio/*">
+<label class="small" for="trackUrl">Oppure incolla il link al brano (facoltativo)</label>
+<input id="trackUrl" type="text" maxlength="1000" placeholder="https://...">
+<div class="row"><button id="upload">INVIA AL MAGO</button></div>
+<p id="status" role="status"></p>
+<p class="small">Invia solo musica che hai il diritto di condividere e che può essere pubblicata per l'ascolto. I brani inviati restano in attesa di approvazione.</p>
+</section>
+
+<section class="panel">
+<h2>✦ LA SELEZIONE DEL MAGO</h2>
+<div id="playlist"><p>La playlist apparirà qui quando la radio sarà configurata.</p></div>
+</section>
+<footer>KEEP THE WIZ ALIVE • NO BORDERS, JUST MUSIC</footer>
+</main>
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+// CONFIGURAZIONE: inserisci qui URL e chiave anon del tuo progetto Supabase.
+const SUPABASE_URL = 'https://iaprnzeyguzjuyezzwuj.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_66GNg-NWYIxjmJh60Kv2Hw_Ioccq0Dadove';
+const BUCKET = 'WIZARD FM';
+
+const configured = SUPABASE_URL.startsWith('https://') && !SUPABASE_URL.includes('INCOLLA_QUI') && !SUPABASE_ANON_KEY.includes('INCOLLA_QUI');
+const db = configured ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+const $ = id => document.getElementById(id);
+let tracks = [], index = 0;
+
+function showSetup(){
+  $('playlist').innerHTML = '<p>La radio è pronta graficamente, ma va collegata al suo archivio gratuito. Segui SETUP.txt nel pacchetto.</p>';
+  $('upload').disabled = true;
+  $('play').disabled = true;
+}
+function setNow(t){ $('now').textContent = t ? 'IN RIPRODUZIONE: ' + t.title : 'Nessun brano in riproduzione.'; }
+function render(){
+  const box=$('playlist');
+  if(!tracks.length){box.innerHTML='<p>Il Mago non ha ancora approvato brani. Sii il primo a contribuire.</p>';return;}
+  box.innerHTML='';
+  tracks.forEach((t,i)=>{
+    const d=document.createElement('div');d.className='track';
+    const info=document.createElement('div');const b=document.createElement('strong');b.textContent=t.title;
+    const s=document.createElement('span');s.textContent=t.contributor||'Un adepto del Wiz';info.append(b,s);
+    if(t.audioUrl){const btn=document.createElement('button');btn.textContent='PLAY';btn.onclick=()=>playAt(i);d.append(info,btn);}
+    else if(t.url){const a=document.createElement('a');a.href=t.url;a.target='_blank';a.rel='noopener noreferrer';a.textContent='APRI LINK ↗';d.append(info,a);}
+    box.append(d);
+  });
+}
+async function loadTracks(){
+  if(!db){showSetup();return;}
+  const {data,error}=await db.from('tracks').select('id,title,contributor,path,url').eq('approved',true).order('created_at',{ascending:true});
+  if(error){$('playlist').textContent='Errore nel caricamento della playlist. Controlla la configurazione.';return;}
+  tracks=(data||[]).map(t=>({...t,audioUrl:t.path?db.storage.from(BUCKET).getPublicUrl(t.path).data.publicUrl:null}));
+  render();
+}
+function playAt(i){
+  if(!tracks.length)return;
+  index=(i+tracks.length)%tracks.length;
+  if(!tracks[index].audioUrl){$('now').textContent='Questo contributo è un link esterno: aprilo dalla selezione.';return;}
+  $('player').src=tracks[index].audioUrl;$('player').play().catch(()=>{});
+  setNow(tracks[index]);
+}
+$('player').addEventListener('ended',()=>{if(tracks.length)playAt((index+1)%tracks.length);});
+$('play').onclick=()=>{if(!tracks.length){loadTracks().then(()=>playAt(0));}else if($('player').src){$('player').play();}else playAt(0);};
+$('next').onclick=()=>tracks.length&&playAt((index+1)%tracks.length);
+$('heroPlay').onclick=()=>$('play').click();
+$('heroSubmit').onclick=()=>document.getElementById('who').scrollIntoView({behavior:'smooth',block:'center'});
+
+$('upload').onclick=async()=>{
+  if(!db){showSetup();return;}
+  const f=$('file').files[0];
+  const rawUrl=$('trackUrl').value.trim();
+  if(!f && !rawUrl){$('status').textContent='Scegli un file audio oppure incolla un link.';return;}
+  let submittedUrl=null;
+  if(rawUrl){
+    try{
+      const parsed=new URL(rawUrl);
+      if(parsed.protocol!=='https:')throw new Error();
+      submittedUrl=parsed.href;
+    }catch{
+      $('status').textContent='Inserisci un link valido che inizi con https://';
+      return;
+    }
+  }
+  if(f && f.size>20*1024*1024){$('status').textContent='File troppo grande: massimo 20 MB.';return;}
+  if(f && !f.type.startsWith('audio/')){$('status').textContent='Carica un file audio valido.';return;}
+  $('upload').disabled=true;$('status').textContent='Il Mago sta ricevendo il contributo…';
+  let path=null, title='Link condiviso';
+  if(f){
+    const safe=f.name.replace(/[^a-zA-Z0-9._-]/g,'_');
+    path=crypto.randomUUID()+'-'+safe;
+    title=f.name.replace(/\.[^.]+$/,'');
+    const {error:upErr}=await db.storage.from(BUCKET).upload(path,f,{contentType:f.type,upsert:false});
+    if(upErr){$('status').textContent='Caricamento non riuscito: '+upErr.message;$('upload').disabled=false;return;}
+  }
+  const {error:rowErr}=await db.from('tracks').insert({
+    title,
+    contributor:$('who').value.trim()||'Anonimo',
+    path,
+    url:submittedUrl,
+    approved:false
+  });
+  if(rowErr){$('status').textContent='Invio non riuscito: '+rowErr.message;$('upload').disabled=false;return;}
+  $('status').textContent='Contributo consegnato! Ora aspetta il via libera del Mago. 🤘';
+  $('file').value='';$('trackUrl').value='';$('upload').disabled=false;
+};
+loadTracks();
+</script>
+</body>
+</html>
