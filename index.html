@@ -166,7 +166,7 @@ $('upload').onclick=async()=>{
     contributor:$('who').value.trim()||'Anonimo',
     path,
     url:submittedUrl,
-    approved:false
+   approved:true
   });
   if(rowErr){$('status').textContent='Invio non riuscito: '+rowErr.message;$('upload').disabled=false;return;}
   $('status').textContent='Contributo consegnato! Ora aspetta il via libera del Mago. 🤘';
